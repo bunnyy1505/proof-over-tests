@@ -36,3 +36,10 @@ class Properties(unittest.TestCase):
         b = book(n + spare)
         self.assertIs(b.transfer("k", "a", "b", n), True)
         self.assertEqual(b.balances(), {"a": spare, "b": n, "c": 7})
+
+    @given(money)
+    def test_04_boundary(self, n):
+        """Spending the entire balance is legal."""
+        b = book(n)
+        b.transfer("k", "a", "b", n)
+        self.assertEqual(b.balances()["a"], 0)
