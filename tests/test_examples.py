@@ -15,6 +15,11 @@ class Examples(unittest.TestCase):
             self.book.transfer("x", "b", "a", 500)
         self.assertEqual(self.book.balances()["b"], 200)
 
+    def test_retry(self):
+        self.book.transfer("x", "a", "b", 100)
+        self.assertFalse(self.book.transfer("x", "a", "b", 100))
+        self.assertEqual(len(self.book.journal()), 1)
+
     def test_bad_amount(self):
         with self.assertRaises(ValueError):
             self.book.transfer("x", "a", "b", -50)

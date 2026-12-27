@@ -5,13 +5,20 @@ class Ledger:
         if any(type(v) is not int or v < 0 for v in opening.values()):
             raise ValueError("invalid opening balance")
         self._balances = opening.copy()
+        self._posted = {}
 
     def balances(self):
         return self._balances.copy()
 
+    def journal(self):
+        return tuple(self._posted.items())
+
     def transfer(self, key, src, dst, amount):
+        entry = (src, dst, amount)
         if type(amount) is not int or amount <= 0:
             raise ValueError("invalid amount")
+        if key in self._posted:
+            return False
         if src == dst:
             raise ValueError("same account")
         if src not in self._balances or dst not in self._balances:
@@ -20,4 +27,5 @@ class Ledger:
             raise ValueError("insufficient funds")
         self._balances[src] -= amount
         self._balances[dst] += amount
+        self._posted[key] = entry
         return True
