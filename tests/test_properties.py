@@ -3,6 +3,7 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 from ledger import Ledger
 
 money = st.integers(1, 10**18)
+invalid = st.sampled_from([True, False, 1.0, "10", None, -1, 0])
 
 
 settings.register_profile("ledger", max_examples=32, derandomize=True, deadline=None, suppress_health_check=[HealthCheck.differing_executors])
@@ -18,3 +19,9 @@ class Properties(unittest.TestCase):
         data.clear()
         b.balances().clear()
         self.assertEqual(b.balances(), {"a": n, "b": 0})
+
+    @given(invalid.filter(lambda v: type(v) is not int or v < 0))
+    def test_02_opening(self, v):
+        """Opening balances must be nonnegative integers excluding booleans."""
+        with self.assertRaises(ValueError):
+            Ledger({"a": 1, "b": v})
