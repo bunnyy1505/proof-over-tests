@@ -18,6 +18,8 @@ class Ledger:
         if type(amount) is not int or amount <= 0:
             raise ValueError("invalid amount")
         if key in self._posted:
+            if self._posted[key] != entry:
+                raise ValueError("key conflict")
             return False
         if src == dst:
             raise ValueError("same account")
