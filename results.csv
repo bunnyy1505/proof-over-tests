@@ -1,0 +1,48 @@
+mutant,edit,examples,properties
+ledger.xǁLedgerǁ__init____mutmut_1,- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(None):,caught,caught
+ledger.xǁLedgerǁ__init____mutmut_2,- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int and v < 0 for v in opening.values()):,survived,caught
+ledger.xǁLedgerǁ__init____mutmut_3,- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(None) is not int or v < 0 for v in opening.values()):,caught,caught
+ledger.xǁLedgerǁ__init____mutmut_4,- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is int or v < 0 for v in opening.values()):,caught,caught
+ledger.xǁLedgerǁ__init____mutmut_5,- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int or v <= 0 for v in opening.values()):,survived,caught
+ledger.xǁLedgerǁ__init____mutmut_6,- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int or v < 1 for v in opening.values()):,survived,caught
+ledger.xǁLedgerǁ__init____mutmut_7,"- raise ValueError(""invalid opening balance"") + raise ValueError(None)",survived,survived
+ledger.xǁLedgerǁ__init____mutmut_8,"- raise ValueError(""invalid opening balance"") + raise ValueError(""XXinvalid opening balanceXX"")",survived,survived
+ledger.xǁLedgerǁ__init____mutmut_9,"- raise ValueError(""invalid opening balance"") + raise ValueError(""INVALID OPENING BALANCE"")",survived,survived
+ledger.xǁLedgerǁ__init____mutmut_10,- self._balances = opening.copy() + self._balances = None,caught,caught
+ledger.xǁLedgerǁ__init____mutmut_11,- self._posted = {} + self._posted = None,caught,caught
+ledger.xǁLedgerǁjournal__mutmut_1,- return tuple(self._posted.items()) + return tuple(None),caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_1,"- entry = (src, dst, amount) + entry = None",survived,caught
+ledger.xǁLedgerǁtransfer__mutmut_2,- if type(amount) is not int or amount <= 0: + if type(amount) is not int and amount <= 0:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_3,- if type(amount) is not int or amount <= 0: + if type(None) is not int or amount <= 0:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_4,- if type(amount) is not int or amount <= 0: + if type(amount) is int or amount <= 0:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_5,- if type(amount) is not int or amount <= 0: + if type(amount) is not int or amount < 0:,survived,caught
+ledger.xǁLedgerǁtransfer__mutmut_6,- if type(amount) is not int or amount <= 0: + if type(amount) is not int or amount <= 1:,survived,caught
+ledger.xǁLedgerǁtransfer__mutmut_7,"- raise ValueError(""invalid amount"") + raise ValueError(None)",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_8,"- raise ValueError(""invalid amount"") + raise ValueError(""XXinvalid amountXX"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_9,"- raise ValueError(""invalid amount"") + raise ValueError(""INVALID AMOUNT"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_10,- if key in self._posted: + if key not in self._posted:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_11,- if self._posted[key] != entry: + if self._posted[key] == entry:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_12,"- raise ValueError(""key conflict"") + raise ValueError(None)",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_13,"- raise ValueError(""key conflict"") + raise ValueError(""XXkey conflictXX"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_14,"- raise ValueError(""key conflict"") + raise ValueError(""KEY CONFLICT"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_15,- return False + return True,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_16,- if src == dst: + if src != dst:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_17,"- raise ValueError(""same account"") + raise ValueError(None)",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_18,"- raise ValueError(""same account"") + raise ValueError(""XXsame accountXX"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_19,"- raise ValueError(""same account"") + raise ValueError(""SAME ACCOUNT"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_20,- if src not in self._balances or dst not in self._balances: + if src not in self._balances and dst not in self._balances:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_21,- if src not in self._balances or dst not in self._balances: + if src in self._balances or dst not in self._balances:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_22,- if src not in self._balances or dst not in self._balances: + if src not in self._balances or dst in self._balances:,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_23,"- raise ValueError(""unknown account"") + raise ValueError(None)",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_24,"- raise ValueError(""unknown account"") + raise ValueError(""XXunknown accountXX"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_25,"- raise ValueError(""unknown account"") + raise ValueError(""UNKNOWN ACCOUNT"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_26,- if amount > self._balances[src]: + if amount >= self._balances[src]:,survived,caught
+ledger.xǁLedgerǁtransfer__mutmut_27,"- raise ValueError(""insufficient funds"") + raise ValueError(None)",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_28,"- raise ValueError(""insufficient funds"") + raise ValueError(""XXinsufficient fundsXX"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_29,"- raise ValueError(""insufficient funds"") + raise ValueError(""INSUFFICIENT FUNDS"")",survived,survived
+ledger.xǁLedgerǁtransfer__mutmut_30,- self._balances[src] -= amount + self._balances[src] = amount,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_31,- self._balances[src] -= amount + self._balances[src] += amount,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_32,- self._balances[dst] += amount + self._balances[dst] = amount,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_33,- self._balances[dst] += amount + self._balances[dst] -= amount,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_34,- self._posted[key] = entry + self._posted[key] = None,caught,caught
+ledger.xǁLedgerǁtransfer__mutmut_35,- return True + return False,caught,caught

@@ -12,3 +12,13 @@ python compare.py
 ```
 
 Run just the clean tests with `python -m pytest -v`. For native Windows, install only pytest and hypothesis from the listed versions for this step.
+
+## Observed results
+All 18 tests passed before mutation. compare.py copies one suite at a time into a fresh temporary project, runs Mutmut and checks matching mutation IDs and edits before replacing results.csv. A caught mutation means the suite failed after one edit. The runner expects the pinned Mutmut metadata format and stops on unexpected status codes.
+
+| Suite | Caught | Survived | Raw score |
+|---|---:|---:|---:|
+| Six examples | 22 | 25 | 46.8% |
+| Twelve Hypothesis properties | 29 | 18 | 61.7% |
+
+Filter results.csv for examples = survived and properties = caught. The seven rows include altered opening validation, a lost journal payload, zero and one paise boundaries, and a rejected full-balance payment. All 18 common survivors change only ValueError arguments. The contract leaves message text unspecified. These edits remain in both raw denominators.
