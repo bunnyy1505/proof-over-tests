@@ -92,3 +92,12 @@ class Properties(unittest.TestCase):
         self.reject(b, "k", "a", "b", n+1)
         self.reject(b, "k", "a", "c", n)
         self.reject(b, "k", "b", "a", n)
+
+    @given(st.lists(money, min_size=2, max_size=10))
+    def test_11_history(self, amounts):
+        """The journal preserves each accepted key and payload in order."""
+        b = book(sum(amounts))
+        for i, n in enumerate(amounts):
+            b.transfer(str(i), "a", "b", n)
+        self.assertEqual(b.journal(), tuple(
+            (str(i), ("a", "b", n)) for i, n in enumerate(amounts)))
