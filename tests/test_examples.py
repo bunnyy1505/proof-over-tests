@@ -22,3 +22,8 @@ class Examples(unittest.TestCase):
     def test_missing_recipient(self):
         with self.assertRaises(ValueError):
             self.book.transfer("x", "a", "c", 1)
+
+    def test_round_trip(self):
+        self.book.transfer("x", "a", "b", 20)
+        self.book.transfer("y", "b", "a", 20)
+        self.assertEqual(self.book.balances(), {"a": 1000, "b": 200})
