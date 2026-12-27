@@ -13,3 +13,7 @@ class Examples(unittest.TestCase):
     def test_bad_amount(self):
         with self.assertRaises(ValueError):
             self.book.transfer("x", "a", "b", -50)
+
+    def test_missing_recipient(self):
+        with self.assertRaises(ValueError):
+            self.book.transfer("x", "a", "c", 1)
