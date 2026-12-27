@@ -73,3 +73,13 @@ class Properties(unittest.TestCase):
         b = book(n)
         self.reject(b, "k", "x", "a", n)
         self.reject(b, "k", "a", "x", n)
+
+    @given(money)
+    def test_09_retry(self, n):
+        """Exact retries return False without reposting even after depletion."""
+        b = book(n)
+        args = ("k", "a", "b", n)
+        b.transfer(*args)
+        before = b.balances(), b.journal()
+        self.assertIs(b.transfer(*args), False)
+        self.assertEqual((b.balances(), b.journal()), before)
