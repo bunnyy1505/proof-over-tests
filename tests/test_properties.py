@@ -6,6 +6,10 @@ money = st.integers(1, 10**18)
 invalid = st.sampled_from([True, False, 1.0, "10", None, -1, 0])
 
 
+def book(n):
+    return Ledger({"a": n, "b": 0, "c": 7})
+
+
 settings.register_profile("ledger", max_examples=32, derandomize=True, deadline=None, suppress_health_check=[HealthCheck.differing_executors])
 settings.load_profile("ledger")
 
@@ -25,3 +29,10 @@ class Properties(unittest.TestCase):
         """Opening balances must be nonnegative integers excluding booleans."""
         with self.assertRaises(ValueError):
             Ledger({"a": 1, "b": v})
+
+    @given(money, money)
+    def test_03_post(self, n, spare):
+        """A new payment returns True and moves exactly its amount."""
+        b = book(n + spare)
+        self.assertIs(b.transfer("k", "a", "b", n), True)
+        self.assertEqual(b.balances(), {"a": spare, "b": n, "c": 7})
