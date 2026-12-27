@@ -66,3 +66,10 @@ class Properties(unittest.TestCase):
     def test_07_self(self, n):
         """Self-payments fail atomically."""
         self.reject(book(n), "k", "a", "a", n)
+
+    @given(money)
+    def test_08_missing(self, n):
+        """Either missing endpoint causes atomic rejection."""
+        b = book(n)
+        self.reject(b, "k", "x", "a", n)
+        self.reject(b, "k", "a", "x", n)
