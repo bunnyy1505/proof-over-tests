@@ -12,6 +12,8 @@ class Ledger:
     def transfer(self, key, src, dst, amount):
         if type(amount) is not int or amount <= 0:
             raise ValueError("invalid amount")
+        if src == dst:
+            raise ValueError("same account")
         if src not in self._balances or dst not in self._balances:
             raise ValueError("unknown account")
         self._balances[src] -= amount
