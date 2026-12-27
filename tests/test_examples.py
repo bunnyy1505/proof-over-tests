@@ -1,0 +1,11 @@
+import unittest
+from ledger import Ledger
+
+
+class Examples(unittest.TestCase):
+    def setUp(self):
+        self.book = Ledger({"a": 1000, "b": 200})
+
+    def test_payment(self):
+        self.assertTrue(self.book.transfer("order", "a", "b", 350))
+        self.assertEqual(self.book.balances(), {"a": 650, "b": 550})

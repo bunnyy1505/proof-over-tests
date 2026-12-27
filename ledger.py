@@ -8,3 +8,8 @@ class Ledger:
 
     def balances(self):
         return self._balances.copy()
+
+    def transfer(self, key, src, dst, amount):
+        self._balances[src] -= amount
+        self._balances[dst] += amount
+        return True
