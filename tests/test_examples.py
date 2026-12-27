@@ -9,3 +9,7 @@ class Examples(unittest.TestCase):
     def test_payment(self):
         self.assertTrue(self.book.transfer("order", "a", "b", 350))
         self.assertEqual(self.book.balances(), {"a": 650, "b": 550})
+
+    def test_bad_amount(self):
+        with self.assertRaises(ValueError):
+            self.book.transfer("x", "a", "b", -50)

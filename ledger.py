@@ -10,6 +10,8 @@ class Ledger:
         return self._balances.copy()
 
     def transfer(self, key, src, dst, amount):
+        if type(amount) is not int or amount <= 0:
+            raise ValueError("invalid amount")
         self._balances[src] -= amount
         self._balances[dst] += amount
         return True
