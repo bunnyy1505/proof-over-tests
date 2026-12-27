@@ -16,6 +16,8 @@ class Ledger:
             raise ValueError("same account")
         if src not in self._balances or dst not in self._balances:
             raise ValueError("unknown account")
+        if amount > self._balances[src]:
+            raise ValueError("insufficient funds")
         self._balances[src] -= amount
         self._balances[dst] += amount
         return True

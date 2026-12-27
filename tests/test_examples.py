@@ -10,6 +10,11 @@ class Examples(unittest.TestCase):
         self.assertTrue(self.book.transfer("order", "a", "b", 350))
         self.assertEqual(self.book.balances(), {"a": 650, "b": 550})
 
+    def test_overdraft(self):
+        with self.assertRaises(ValueError):
+            self.book.transfer("x", "b", "a", 500)
+        self.assertEqual(self.book.balances()["b"], 200)
+
     def test_bad_amount(self):
         with self.assertRaises(ValueError):
             self.book.transfer("x", "a", "b", -50)
