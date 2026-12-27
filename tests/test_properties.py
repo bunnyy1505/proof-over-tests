@@ -83,3 +83,12 @@ class Properties(unittest.TestCase):
         before = b.balances(), b.journal()
         self.assertIs(b.transfer(*args), False)
         self.assertEqual((b.balances(), b.journal()), before)
+
+    @given(money)
+    def test_10_conflict(self, n):
+        """Changed payment details under an existing key fail atomically."""
+        b = book(3*n)
+        b.transfer("k", "a", "b", n)
+        self.reject(b, "k", "a", "b", n+1)
+        self.reject(b, "k", "a", "c", n)
+        self.reject(b, "k", "b", "a", n)
