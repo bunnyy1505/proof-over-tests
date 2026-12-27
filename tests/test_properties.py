@@ -15,6 +15,12 @@ settings.load_profile("ledger")
 
 
 class Properties(unittest.TestCase):
+    def reject(self, b, *args):
+        before = b.balances(), b.journal()
+        with self.assertRaises(ValueError):
+            b.transfer(*args)
+        self.assertEqual((b.balances(), b.journal()), before)
+
     @given(money)
     def test_01_isolation(self, n):
         """Opening data and balance snapshots cannot mutate the ledger."""
@@ -43,3 +49,10 @@ class Properties(unittest.TestCase):
         b = book(n)
         b.transfer("k", "a", "b", n)
         self.assertEqual(b.balances()["a"], 0)
+
+    @given(money, money)
+    def test_05_overdraft(self, n, extra):
+        """Overdrafts fail atomically and leave the key reusable."""
+        b = book(n)
+        self.reject(b, "k", "a", "b", n + extra)
+        self.assertIs(b.transfer("k", "a", "b", n), True)
