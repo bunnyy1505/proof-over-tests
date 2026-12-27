@@ -22,3 +22,11 @@ All 18 tests passed before mutation. compare.py copies one suite at a time into 
 | Twelve Hypothesis properties | 29 | 18 | 61.7% |
 
 Filter results.csv for examples = survived and properties = caught. The seven rows include altered opening validation, a lost journal payload, zero and one paise boundaries, and a rejected full-balance payment. All 18 common survivors change only ValueError arguments. The contract leaves message text unspecified. These edits remain in both raw denominators.
+
+## Two-minute demo
+1. Run the clean tests. In ledger.py change the overdraft check from > to >=.
+2. Run `python -m pytest -q tests/test_examples.py`. The examples still pass.
+3. Run `python -m pytest -q tests/test_properties.py -k boundary`. A balance of one paise and a payment of one paise expose the defect.
+4. Restore > before running compare.py.
+
+Hypothesis uses deterministic generation with up to 32 cases per property. Mutmut runs multiple unittest instances in one process, so the differing-executors check is suppressed for these stateless tests. The suites have unequal sizes and execution budgets. This measures detection on one implementation, not general superiority or formal correctness. The ledger assumes sequential calls and has no persistent storage.
