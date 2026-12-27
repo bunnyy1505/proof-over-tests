@@ -101,3 +101,15 @@ class Properties(unittest.TestCase):
             b.transfer(str(i), "a", "b", n)
         self.assertEqual(b.journal(), tuple(
             (str(i), ("a", "b", n)) for i, n in enumerate(amounts)))
+
+    @given(st.lists(st.tuples(st.sampled_from(["ab","bc","ca","ba"]),
+                              st.integers(1, 50)), min_size=1, max_size=20))
+    def test_12_conservation(self, steps):
+        """Every prefix conserves total funds and keeps balances nonnegative."""
+        b = book(100)
+        for i, ((src, dst), n) in enumerate(steps):
+            if b.balances()[src] >= n:
+                b.transfer(str(i), src, dst, n)
+            values = b.balances().values()
+            self.assertEqual(sum(values), 107)
+            self.assertGreaterEqual(min(values), 0)
