@@ -1,4 +1,6 @@
 """Run two isolated Mutmut campaigns and compare individual edits."""
+import ast
+import difflib
 import json
 from pathlib import Path
 import shutil
@@ -22,11 +24,25 @@ def campaign(name):
         codes = json.loads(path.with_suffix(".py.meta").read_text())["exit_code_by_key"]
         if not codes or set(codes.values()) - {0, 1}:
             raise RuntimeError(f"Unexpected mutation results: {codes}")
-        return codes
+        source = path.read_text()
+        bodies = {f.name: ast.get_source_segment(source, f).splitlines()[1:]
+                  for f in ast.walk(ast.parse(source)) if isinstance(f, ast.FunctionDef)}
+        results = {}
+        for key, code in codes.items():
+            fn = key.split(".")[-1]
+            original = fn.rsplit("_", 1)[0] + "_orig"
+            diff = difflib.ndiff(bodies[original], bodies[fn])
+            edit = " ".join(line[0] + " " + line[2:].strip()
+                            for line in diff if line.startswith(("+ ", "- ")))
+            results[key] = (edit, "caught" if code else "survived")
+        return results
 
 
 if __name__ == "__main__":
     subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, check=True)
     a, b = map(campaign, ["examples", "properties"])
-    print("Examples", a)
-    print("Properties", b)
+    if a.keys() != b.keys() or any(a[k][0] != b[k][0] for k in a):
+        raise RuntimeError("Mutation sets differ")
+    for name, suite in zip(["Examples", "Properties"], [a, b]):
+        count = sum(status == "caught" for _, status in suite.values())
+        print(f"{name}: {count}/{len(a)} ({count/len(a):.1%})")
