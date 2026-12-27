@@ -1,5 +1,6 @@
 """Run two isolated Mutmut campaigns and compare individual edits."""
 import ast
+import csv
 import difflib
 import json
 from pathlib import Path
@@ -43,6 +44,11 @@ if __name__ == "__main__":
     a, b = map(campaign, ["examples", "properties"])
     if a.keys() != b.keys() or any(a[k][0] != b[k][0] for k in a):
         raise RuntimeError("Mutation sets differ")
+    with (ROOT / "results.csv").open("w", newline="", encoding="utf-8") as out:
+        writer = csv.writer(out)
+        writer.writerow(["mutant", "edit", "examples", "properties"])
+        for k in a:
+            writer.writerow([k, a[k][0], a[k][1], b[k][1]])
     for name, suite in zip(["Examples", "Properties"], [a, b]):
         count = sum(status == "caught" for _, status in suite.values())
         print(f"{name}: {count}/{len(a)} ({count/len(a):.1%})")
