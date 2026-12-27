@@ -56,3 +56,8 @@ class Properties(unittest.TestCase):
         b = book(n)
         self.reject(b, "k", "a", "b", n + extra)
         self.assertIs(b.transfer("k", "a", "b", n), True)
+
+    @given(invalid)
+    def test_06_amount(self, v):
+        """Only positive integer amounts excluding booleans are accepted."""
+        self.reject(book(100), "k", "a", "b", v)
