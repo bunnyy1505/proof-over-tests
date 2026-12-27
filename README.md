@@ -1,32 +1,43 @@
 # Proof Over Tests
-How much can six passing examples miss? This Python experiment compares example-based and generated tests of a small payment ledger. Both suites and the implementation were AI-authored in the same session. The numbered contract in SPEC.md maps to tests 01–12.
 
-## Reproduce on Linux or Windows via Ubuntu WSL
-Extract the archive and open a terminal in the proof directory. Use Python 3.12 with venv installed. Mutmut needs a Unix environment.
+**Can passing tests still miss bugs?** This project checks how well two sets of tests catch mistakes in a Python program that transfers money between accounts. AI wrote the program and both sets of tests.
+
+## A bug the example tests missed
+
+Suppose you have ₹500. You should be able to transfer all ₹500.
+
+Changing `amount > balance` to `amount >= balance` makes the program reject that payment. All six example tests still pass. The [full-balance property](tests/test_properties.py) catches the mistake because it checks that you can always spend your entire balance.
+
+## How it works
+
+1. Six [example tests](tests/test_examples.py) check specific transfers using fixed amounts.
+2. Twelve [property tests](tests/test_properties.py) use Hypothesis to generate inputs and check the [ledger rules](SPEC.md). One rule says the total money across accounts must stay the same after every transfer.
+3. Mutmut changes the [ledger code](ledger.py) one small edit at a time. Each edit is called a **mutation**. Both sets of tests run against the same mutations. A test catches a mutation if the change makes it fail.
+
+## Results
+
+All 18 tests passed on the original code. The property tests caught **seven more mutations** than the example tests.
+
+| Test suite | Mutations caught | Detection rate |
+|---|---:|---:|
+| 6 example tests | 22 of 47 | 46.8% |
+| 12 property tests | 29 of 47 | 61.7% |
+
+The 18 changes both suites missed only affected error messages. The rules leave the exact wording open. These results apply to this ledger, and the property tests ran more cases.
+
+[See all 47 changes and which tests caught them](results.csv)
+
+## Run it yourself
+
+Use Python 3.12 on Linux or Ubuntu through WSL on Windows.
 
 ```bash
+git clone https://github.com/bunnyy1505/proof-over-tests.git
+cd proof-over-tests
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python compare.py
 ```
 
-Run just the clean tests with `python -m pytest -v`. For native Windows, install only pytest and hypothesis from the listed versions for this step.
-
-## Observed results
-All 18 tests passed before mutation. compare.py copies one suite at a time into a fresh temporary project, runs Mutmut and checks matching mutation IDs and edits before replacing results.csv. A caught mutation means the suite failed after one edit. The runner expects the pinned Mutmut metadata format and stops on unexpected status codes.
-
-| Suite | Caught | Survived | Raw score |
-|---|---:|---:|---:|
-| Six examples | 22 | 25 | 46.8% |
-| Twelve Hypothesis properties | 29 | 18 | 61.7% |
-
-Filter results.csv for examples = survived and properties = caught. The seven rows include altered opening validation, a lost journal payload, zero and one paise boundaries, and a rejected full-balance payment. All 18 common survivors change only ValueError arguments. The contract leaves message text unspecified. These edits remain in both raw denominators.
-
-## Two-minute demo
-1. Run the clean tests. In ledger.py change the overdraft check from > to >=.
-2. Run `python -m pytest -q tests/test_examples.py`. The examples still pass.
-3. Run `python -m pytest -q tests/test_properties.py -k boundary`. A balance of one paise and a payment of one paise expose the defect.
-4. Restore > before running compare.py.
-
-Hypothesis uses deterministic generation with up to 32 cases per property. Mutmut runs multiple unittest instances in one process, so the differing-executors check is suppressed for these stateless tests. The suites have unequal sizes and execution budgets. This measures detection on one implementation, not general superiority or formal correctness. The ledger assumes sequential calls and has no persistent storage.
+The last command runs both suites, prints the scores, and updates `results.csv`. To run only the original tests, use `python -m pytest -v`.
