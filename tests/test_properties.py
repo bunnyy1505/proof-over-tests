@@ -61,3 +61,8 @@ class Properties(unittest.TestCase):
     def test_06_amount(self, v):
         """Only positive integer amounts excluding booleans are accepted."""
         self.reject(book(100), "k", "a", "b", v)
+
+    @given(money)
+    def test_07_self(self, n):
+        """Self-payments fail atomically."""
+        self.reject(book(n), "k", "a", "a", n)
