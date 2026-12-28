@@ -6,9 +6,15 @@ AI wrote the Python ledger and both sets of tests.
 
 ## A bug the example tests missed
 
-Suppose you have ₹500. You should be able to transfer all ₹500.
+You have ₹500. The ledger should reject a payment only when you try to spend more than ₹500. What happens if we change `>` to `>=`?
 
-Changing `amount > balance` to `amount >= balance` makes the program reject that payment. All six example tests still pass. The [full-balance property](tests/test_properties.py) catches the mistake because it checks that you can always spend your entire balance.
+| Payment | Original check `amount > balance` | Changed check `amount >= balance` |
+|---|---|---|
+| ₹300 | Allowed | Allowed |
+| ₹500 | Allowed | **Rejected by mistake** |
+| ₹600 | Rejected | Rejected |
+
+All six example tests missed this bug. The [full-balance test](tests/test_properties.py) caught it by checking that you can spend exactly what you have.
 
 ## How it works
 
