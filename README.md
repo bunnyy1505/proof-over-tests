@@ -25,16 +25,16 @@ Mutmut makes one small change to the [ledger](ledger.py) at a time. Each change 
 
 ## Results
 
-All 18 tests passed on the original code. The property tests caught **seven more mutations** than the example tests.
+The property tests caught **seven more mutations** in this experiment. They also ran more test cases.
 
-| Test suite | Mutations caught | Detection rate |
-|---|---:|---:|
-| 6 example tests | 22 of 47 | 46.8% |
-| 12 property tests | 29 of 47 | 61.7% |
+| Test suite | Caught | Missed | Detection rate |
+|---|---:|---:|---:|
+| 6 example tests | 22 | 25 | 46.8% |
+| 12 property tests | 29 | 18 | 61.7% |
 
-The 18 changes both suites missed only affected error messages. The rules leave the exact wording open. These results apply to this ledger, and the property tests ran more cases.
+All 18 changes that both suites missed affected only error messages. The rules require the ledger to reject invalid payments but leave the wording of the error open.
 
-[See all 47 changes and which tests caught them](results.csv)
+[View all 47 changes and both suites’ results](results.csv)
 
 ## Run it yourself
 
