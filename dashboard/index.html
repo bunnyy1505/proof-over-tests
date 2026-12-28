@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Proof Over Tests · Verification dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="reference.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <span class="brand-mark">∴</span><span>Proof<span class="brand-accent">.</span><small>OVER TESTS</small></span>
+    </a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Dashboard sections">
+      <a href="#overview" class="nav-link active"><span aria-hidden="true">◈</span> Overview</a>
+      <a href="#mutations" class="nav-link"><span aria-hidden="true">⊞</span> Mutations</a>
+      <a href="#example" class="nav-link"><span aria-hidden="true">⇄</span> Payment demo</a>
+      <a href="#rules" class="nav-link"><span aria-hidden="true">≡</span> Specification</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="signal"><span id="connection-dot" class="dot"></span><span id="connection">Checking connection</span></div>
+      <p class="small muted" id="connection-help">View the reference report while the dashboard loads.</p>
+      <a class="repo-link" href="https://github.com/bunnyy1505/proof-over-tests" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>
+
+  <main id="overview">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">MUTATION TESTING / PAYMENT LEDGER</div>
+        <h1>Verification dashboard</h1>
+        <p class="subtitle">See how well tests catch defects in AI-generated code.</p>
+      </div>
+      <div class="header-actions">
+        <button id="export" class="button secondary" type="button">↓ Export CSV</button>
+        <button id="run" class="button primary" type="button" disabled>▶ Run verification</button>
+      </div>
+    </header>
+
+    <div id="run-banner" class="run-banner" role="status" aria-live="polite">
+      <span class="run-icon" aria-hidden="true">◎</span>
+      <div class="run-copy"><strong id="run-title">Reference results</strong><p id="run-message">Showing the recorded Mutmut comparison.</p></div>
+      <div class="progress-wrap" id="progress-wrap" hidden>
+        <span id="progress-label">Preparing…</span>
+        <progress id="run-progress" max="47" value="0" aria-label="Mutation verification progress"></progress>
+      </div>
+    </div>
+
+    <section class="metrics" aria-label="Mutation results">
+      <article class="metric"><span class="metric-label">MUTATIONS</span><div class="metric-value" id="total">—</div><p class="muted">Individual code changes</p></article>
+      <article class="metric"><span class="metric-label">EXAMPLE TESTS</span><div class="metric-value neutral" id="example-score">—</div><p class="muted" id="example-count"></p></article>
+      <article class="metric"><span class="metric-label">PROPERTY TESTS</span><div class="metric-value accent" id="property-score">—</div><p class="muted" id="property-count"></p></article>
+      <article class="metric highlight"><span class="metric-label">DETECTION DIFFERENCE</span><div class="metric-value accent" id="delta">—</div><p class="muted" id="extra-count"></p></article>
+    </section>
+
+    <section class="overview-grid">
+      <article class="panel comparison">
+        <div class="panel-heading"><div><h2>Detection rate</h2><p class="muted">Caught mutations / total mutations</p></div><span class="chip" id="data-source">Reference run</span></div>
+        <div class="bar-legend"><span><i class="swatch example-swatch"></i> Examples</span><span><i class="swatch property-swatch"></i> Properties</span></div>
+        <div class="bar-heading"><span>Example-based tests</span><strong id="example-bar-label">—</strong></div>
+        <progress class="scorebar examples" id="example-bar" max="100" value="0" aria-label="Example test detection rate"></progress>
+        <div class="scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+        <div class="bar-heading"><span>Property-based tests</span><strong id="property-bar-label">—</strong></div>
+        <progress class="scorebar properties" id="property-bar" max="100" value="0" aria-label="Property test detection rate"></progress>
+        <p class="info"><span aria-hidden="true">ⓘ</span> This experiment uses the same mutations for both suites. The property suite has more tests and generated cases.</p>
+      </article>
+      <article class="panel coverage">
+        <div class="panel-heading"><div><h2>Mutation map</h2><p class="muted">Every square is one mutated version of the ledger.</p></div></div>
+        <div id="mutation-map" class="mutation-map" aria-label="Select a mutation"></div>
+        <div class="map-legend" id="map-legend"></div>
+        <p class="small muted">Select a square to inspect its source change and results.</p>
+      </article>
+    </section>
+
+    <section class="panel explorer" id="mutations">
+      <div class="panel-heading"><div><h2>Mutation explorer</h2><p class="muted">Inspect the changes and see which test suite caught them.</p></div><span class="chip" id="row-count">47 changes</span></div>
+      <div class="explorer-layout">
+        <div class="list-side">
+          <label class="sr-only" for="search">Search mutations</label>
+          <input type="search" id="search" placeholder="Search code or mutation ID…" autocomplete="off">
+          <div id="filters" class="filters" aria-label="Filter mutations">
+            <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-filter="properties" aria-pressed="false">Properties only</button>
+            <button type="button" class="filter" data-filter="both" aria-pressed="false">Both caught</button>
+            <button type="button" class="filter" data-filter="missed" aria-pressed="false">Both missed</button>
+            <button type="button" class="filter" data-filter="examples" aria-pressed="false">Examples only</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Mutation</th><th scope="col">Examples</th><th scope="col">Properties</th></tr></thead>
+              <tbody id="mutation-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="details" id="mutation-details" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel demo" id="example">
+      <div class="panel-heading"><div><h2>Try the full-balance bug</h2><p class="muted">Explore the overdraft boundary with a ₹500 opening balance.</p></div><span class="chip">Illustration</span></div>
+      <div class="demo-layout">
+        <div class="demo-control">
+          <label for="amount">Transfer amount <strong id="amount-value">₹500</strong></label>
+          <input type="range" id="amount" min="1" max="650" step="1" value="500">
+          <div class="scale"><span>₹1</span><span>₹650</span></div>
+          <div class="presets"><button type="button" data-amount="300">₹300</button><button type="button" data-amount="500">₹500</button><button type="button" data-amount="600">₹600</button></div>
+        </div>
+        <div class="demo-result"><span class="muted small">ORIGINAL CONDITION</span><code>amount &gt; balance</code><strong id="original-result"></strong></div>
+        <div class="demo-result"><span class="muted small">MUTATED CONDITION</span><code>amount &gt;= balance</code><strong id="mutant-result"></strong></div>
+      </div>
+      <p class="info" id="demo-note"></p>
+    </section>
+
+    <section class="panel" id="rules">
+      <div class="panel-heading"><div><h2>Ledger specification</h2><p class="muted">The 12 rules exercised by Hypothesis.</p></div><span class="chip">12 properties</span></div>
+      <ol id="rule-list" class="rules"></ol>
+    </section>
+    <footer>Proof Over Tests · Python · Hypothesis · Pytest · Mutmut 3.10.0</footer>
+  </main>
+  <noscript><p class="noscript">Enable JavaScript to view the interactive report.</p></noscript>
+</body>
+</html>
