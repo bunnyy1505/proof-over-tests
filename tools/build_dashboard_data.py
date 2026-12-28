@@ -74,3 +74,5 @@ def build():
 
 if __name__ == "__main__":
     build()
+    from build_dashboard_report import build as build_offline_report
+    build_offline_report()

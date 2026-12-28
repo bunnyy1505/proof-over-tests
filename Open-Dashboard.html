@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Proof Over Tests · Verification dashboard</title>
+  <style>
+:root {
+  color-scheme: dark; --bg:#10151c; --surface:#161e28; --raised:#1b2530;
+  --line:#2b3644; --text:#eaf0f5; --muted:#99a8b8; --accent:#48d9b2;
+  --example:#8daaf4; --warning:#f0b378; --missed:#596579;
+  font-family:Inter, "Segoe UI", system-ui, sans-serif;
+  font-size:15px; font-synthesis:none; scroll-behavior:smooth;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text)}
+button,input{font:inherit}
+button,a,input{-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.sidebar{position:fixed;inset:0 auto 0 0;width:218px;background:#111923;border-right:1px solid var(--line);padding:28px 18px 22px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;margin:0 8px 48px;font-weight:750;line-height:1.05;font-size:24px;letter-spacing:-1px}
+.brand-mark{width:38px;height:38px;border:1px solid #3a8e7d;background:#183a39;color:var(--accent);border-radius:11px;display:grid;place-items:center;font-size:29px;line-height:1}
+.brand-accent{color:var(--accent)}
+.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:2px;margin:5px 0 0}
+.nav-label,.eyebrow,.metric-label{font-size:10px;font-weight:750;letter-spacing:1.45px;color:var(--muted)}
+.nav-label{margin:0 12px 12px}
+nav{display:grid;gap:5px}
+.nav-link{display:flex;align-items:center;gap:11px;border-radius:8px;padding:11px 12px;color:var(--muted);font-size:14px}
+.nav-link span{font-size:18px;width:20px;text-align:center}
+.nav-link:hover,.nav-link.active{color:var(--text);background:#233140}
+.nav-link.active span{color:var(--accent)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 0}
+.signal{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.dot{width:8px;height:8px;background:var(--muted);border-radius:50%;flex:none}
+.dot.online{background:var(--accent);box-shadow:0 0 12px #48d9b255}
+.dot.offline{background:var(--warning)}
+.small{font-size:12px;line-height:1.6}
+.muted{color:var(--muted)}
+.repo-link{font-size:12px;display:flex;justify-content:space-between;color:var(--accent);margin-top:18px}
+main{margin-left:218px;padding:34px clamp(20px,3.35vw,55px) 25px;max-width:1660px}
+section{scroll-margin-top:18px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:26px}
+.eyebrow{color:var(--accent);margin-bottom:8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,3vw,38px);letter-spacing:-1.5px;line-height:1.2}
+h2{font-size:17px;letter-spacing:-.25px}
+.subtitle{color:var(--muted);margin-top:8px;font-size:14px}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap}
+.button{border:1px solid var(--line);padding:11px 16px;border-radius:8px;font-size:13px;font-weight:750;white-space:nowrap}
+.primary{background:var(--accent);color:#11241f;border-color:var(--accent)}
+.primary:hover:enabled{background:#77e7ca}
+.secondary{background:var(--surface);color:var(--text)}
+.secondary:hover{background:var(--raised)}
+.run-banner{padding:14px 16px;border:1px solid #30473e;background:#152923;border-radius:10px;display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.run-icon{color:var(--accent);font-size:24px;flex:none}
+.run-copy{flex:1;min-width:0}
+.run-copy strong{font-size:13px;display:block}
+.run-copy p{color:#a5b9b0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:3px}
+.run-banner.error{background:#33251e;border-color:#6f5138}
+.run-banner.error .run-icon{color:var(--warning)}
+.progress-wrap{width:26%;min-width:110px;display:grid;gap:5px}
+.progress-wrap span{font-size:12px;text-align:right;color:var(--accent)}
+progress{appearance:none;-webkit-appearance:none;border:none;border-radius:6px;overflow:hidden;color:var(--accent);background:#2a3642;width:100%;height:8px}
+progress::-webkit-progress-bar{background:#2a3642}
+progress::-webkit-progress-value{background:var(--accent);border-radius:6px}
+progress::-moz-progress-bar{background:var(--accent);border-radius:6px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:19px 18px 17px;min-width:0}
+.metric.highlight{background:linear-gradient(135deg,#1b342e,#17222b 85%);border-color:#356456}
+.metric-value{font-variant-numeric:tabular-nums;font-weight:750;font-size:clamp(27px,2.65vw,39px);letter-spacing:-1.8px;line-height:1.15;margin:12px 0 5px}
+.metric-value.accent{color:var(--accent)}
+.metric-value.neutral{color:var(--example)}
+.metric p{font-size:12px;line-height:1.5}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;min-width:0;margin-bottom:16px}
+.overview-grid .panel{margin:0}
+.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:21px}
+.panel-heading p{font-size:12px;line-height:1.55;margin-top:5px}
+.chip{flex:none;border:1px solid var(--line);border-radius:20px;color:var(--muted);padding:4px 9px;font-size:11px;white-space:nowrap}
+.bar-legend,.map-legend{display:flex;flex-wrap:wrap;gap:13px;margin:0 0 16px;color:var(--muted);font-size:11px}
+.bar-legend span,.map-legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:10px;height:10px;border-radius:3px;display:inline-block;background:var(--missed);flex:none}
+.example-swatch{background:var(--example)}
+.property-swatch{background:var(--accent)}
+.bar-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:12px 0 9px}
+.bar-heading strong{font-variant-numeric:tabular-nums}
+.scorebar{height:15px}
+.scorebar.examples::-webkit-progress-value{background:var(--example)}
+.scorebar.examples::-moz-progress-bar{background:var(--example)}
+.scale{display:flex;justify-content:space-between;gap:4px;font-size:10px;color:var(--muted);margin:5px 0 10px}
+.info{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;color:var(--muted);font-size:12px;line-height:1.6}
+.info span{color:var(--accent)}
+.mutation-map{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin:1px 0 18px}
+.map-cell{aspect-ratio:1;border:0;border-radius:4px;background:var(--missed);min-width:0;transition:filter .15s}
+.map-cell:hover{filter:brightness(1.3)}
+.map-cell.selected{outline:2px solid var(--text);outline-offset:2px}
+.both{background:#299779}
+.properties-only{background:#73e4c0}
+.examples-only{background:var(--example)}
+.missed{background:#536171}
+.map-legend{gap:9px 13px;margin-bottom:10px}
+.map-legend b{color:var(--text);font-weight:600}
+.explorer-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:19px}
+.list-side{min-width:0}
+input[type=search]{width:100%;min-height:40px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.filter,.presets button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:6px 9px;font-size:11px;white-space:nowrap}
+.filter.active,.presets button:hover{color:var(--accent);border-color:#438d79;background:#1d322f}
+.table-scroll{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+th{position:sticky;top:0;background:#1d2732;color:var(--muted);font-size:11px;z-index:1}
+td,th{padding:10px}
+td{border-top:1px solid var(--line)}
+td:first-child{max-width:180px}
+tr.selected{background:#1f3336}
+.mutation-link{border:0;padding:0;background:none;color:var(--text);text-align:left;line-height:1.4;font-family:ui-monospace,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+.mutation-link:hover{color:var(--accent)}
+.result-tag{display:inline-flex;border-radius:5px;font-size:11px;padding:4px 6px;white-space:nowrap;font-weight:650}
+.caught-tag{background:#1d3b33;color:#72e7bf}
+.missed-tag{background:#382d26;color:#f0b378}
+.details{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:17px;min-height:230px;min-width:0}
+.details h3{font-size:14px;margin:0 0 14px;overflow-wrap:anywhere}
+.detail-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.detail-meta span{display:flex;gap:7px;align-items:center;font-size:11px;color:var(--muted)}
+.diff-label{font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:700;margin:14px 0 7px}
+.diff-code{border:1px solid var(--line);border-radius:7px;padding:10px;font-family:Consolas,ui-monospace,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:0}
+.diff-code.before{color:#f1a7a7;background:#2a2028;border-color:#573943}
+.diff-code.after{color:#83dfba;background:#1c2e29;border-color:#334b43}
+.demo-layout{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:15px}
+.demo-control,.demo-result{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:15px;min-width:0}
+.demo-control label{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.demo-control strong{font-size:22px;color:var(--accent)}
+.demo-control input{width:100%;accent-color:var(--accent);margin:16px 0 3px}
+.presets{display:flex;gap:7px}
+.demo-result{display:grid;align-content:start;gap:13px}
+.demo-result code{font-size:12px;overflow-wrap:anywhere;color:var(--text)}
+.demo-result strong{font-size:20px}
+.demo-result .allowed{color:var(--accent)}
+.demo-result .rejected{color:var(--warning)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;list-style:none;counter-reset:rules;padding:0;margin:0}
+.rules li{counter-increment:rules;display:flex;gap:10px;font-size:13px;line-height:1.55;color:var(--muted);align-items:flex-start;border-top:1px solid var(--line);padding-top:10px}
+.rules li::before{content:counter(rules,decimal-leading-zero);color:var(--accent);font-family:ui-monospace,Consolas,monospace;flex:none;font-weight:700}
+footer{padding:8px 0 0;text-align:center;font-size:11px;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.noscript{padding:20px;color:var(--warning)}
+@media(max-width:1150px){.sidebar{width:190px;padding-left:14px;padding-right:14px}main{margin-left:190px;padding:26px 24px}.topbar{align-items:flex-start;flex-direction:column}.metrics{gap:10px}.metric{padding:15px 12px}.mutation-map{gap:5px}.panel{padding:17px}}
+@media(max-width:850px){.sidebar{position:static;width:auto;padding:12px 18px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.brand{margin:0;font-size:19px}.brand-mark{width:30px;height:30px;font-size:23px}.brand small{font-size:7px}.nav-label,.sidebar-bottom{display:none}nav{display:flex;flex-wrap:wrap;gap:1px}.nav-link{padding:8px;font-size:12px}.nav-link span{display:none}main{margin-left:0}.overview-grid,.explorer-layout{grid-template-columns:1fr}.mutation-map{grid-template-columns:repeat(16,minmax(0,1fr));gap:6px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){main{padding:18px 12px}.sidebar{align-items:flex-start;flex-direction:column;padding:12px}.brand{font-size:18px}.nav-link{padding:6px 7px}.header-actions{width:100%;gap:8px}.button{flex:1;padding:11px 9px}.metric-value{font-size:27px}.metric-label{font-size:9px;letter-spacing:.7px}.panel{padding:16px}.mutation-map{grid-template-columns:repeat(10,minmax(0,1fr))}.demo-layout,.rules{grid-template-columns:1fr}.run-banner{flex-wrap:wrap;gap:9px}.progress-wrap{width:100%}.progress-wrap span{text-align:left}td,th{padding:9px 6px}.result-tag{font-size:10px;padding:4px}.panel-heading{gap:7px}.chip{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
+  
+  
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <span class="brand-mark">∴</span><span>Proof<span class="brand-accent">.</span><small>OVER TESTS</small></span>
+    </a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Dashboard sections">
+      <a href="#overview" class="nav-link active"><span aria-hidden="true">◈</span> Overview</a>
+      <a href="#mutations" class="nav-link"><span aria-hidden="true">⊞</span> Mutations</a>
+      <a href="#example" class="nav-link"><span aria-hidden="true">⇄</span> Payment demo</a>
+      <a href="#rules" class="nav-link"><span aria-hidden="true">≡</span> Specification</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="signal"><span id="connection-dot" class="dot"></span><span id="connection">Checking connection</span></div>
+      <p class="small muted" id="connection-help">View the reference report while the dashboard loads.</p>
+      <a class="repo-link" href="https://github.com/bunnyy1505/proof-over-tests" target="_blank" rel="noopener noreferrer">GitHub repository <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>
+
+  <main id="overview">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">MUTATION TESTING / PAYMENT LEDGER</div>
+        <h1>Verification dashboard</h1>
+        <p class="subtitle">See how well tests catch defects in AI-generated code.</p>
+      </div>
+      <div class="header-actions">
+        <button id="export" class="button secondary" type="button">↓ Export CSV</button>
+        <button id="run" class="button primary" type="button" disabled>▶ Run verification</button>
+      </div>
+    </header>
+
+    <div id="run-banner" class="run-banner" role="status" aria-live="polite">
+      <span class="run-icon" aria-hidden="true">◎</span>
+      <div class="run-copy"><strong id="run-title">Reference results</strong><p id="run-message">Showing the recorded Mutmut comparison.</p></div>
+      <div class="progress-wrap" id="progress-wrap" hidden>
+        <span id="progress-label">Preparing…</span>
+        <progress id="run-progress" max="47" value="0" aria-label="Mutation verification progress"></progress>
+      </div>
+    </div>
+
+    <section class="metrics" aria-label="Mutation results">
+      <article class="metric"><span class="metric-label">MUTATIONS</span><div class="metric-value" id="total">—</div><p class="muted">Individual code changes</p></article>
+      <article class="metric"><span class="metric-label">EXAMPLE TESTS</span><div class="metric-value neutral" id="example-score">—</div><p class="muted" id="example-count"></p></article>
+      <article class="metric"><span class="metric-label">PROPERTY TESTS</span><div class="metric-value accent" id="property-score">—</div><p class="muted" id="property-count"></p></article>
+      <article class="metric highlight"><span class="metric-label">DETECTION DIFFERENCE</span><div class="metric-value accent" id="delta">—</div><p class="muted" id="extra-count"></p></article>
+    </section>
+
+    <section class="overview-grid">
+      <article class="panel comparison">
+        <div class="panel-heading"><div><h2>Detection rate</h2><p class="muted">Caught mutations / total mutations</p></div><span class="chip" id="data-source">Reference run</span></div>
+        <div class="bar-legend"><span><i class="swatch example-swatch"></i> Examples</span><span><i class="swatch property-swatch"></i> Properties</span></div>
+        <div class="bar-heading"><span>Example-based tests</span><strong id="example-bar-label">—</strong></div>
+        <progress class="scorebar examples" id="example-bar" max="100" value="0" aria-label="Example test detection rate"></progress>
+        <div class="scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+        <div class="bar-heading"><span>Property-based tests</span><strong id="property-bar-label">—</strong></div>
+        <progress class="scorebar properties" id="property-bar" max="100" value="0" aria-label="Property test detection rate"></progress>
+        <p class="info"><span aria-hidden="true">ⓘ</span> This experiment uses the same mutations for both suites. The property suite has more tests and generated cases.</p>
+      </article>
+      <article class="panel coverage">
+        <div class="panel-heading"><div><h2>Mutation map</h2><p class="muted">Every square is one mutated version of the ledger.</p></div></div>
+        <div id="mutation-map" class="mutation-map" aria-label="Select a mutation"></div>
+        <div class="map-legend" id="map-legend"></div>
+        <p class="small muted">Select a square to inspect its source change and results.</p>
+      </article>
+    </section>
+
+    <section class="panel explorer" id="mutations">
+      <div class="panel-heading"><div><h2>Mutation explorer</h2><p class="muted">Inspect the changes and see which test suite caught them.</p></div><span class="chip" id="row-count">47 changes</span></div>
+      <div class="explorer-layout">
+        <div class="list-side">
+          <label class="sr-only" for="search">Search mutations</label>
+          <input type="search" id="search" placeholder="Search code or mutation ID…" autocomplete="off">
+          <div id="filters" class="filters" aria-label="Filter mutations">
+            <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-filter="properties" aria-pressed="false">Properties only</button>
+            <button type="button" class="filter" data-filter="both" aria-pressed="false">Both caught</button>
+            <button type="button" class="filter" data-filter="missed" aria-pressed="false">Both missed</button>
+            <button type="button" class="filter" data-filter="examples" aria-pressed="false">Examples only</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Mutation</th><th scope="col">Examples</th><th scope="col">Properties</th></tr></thead>
+              <tbody id="mutation-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="details" id="mutation-details" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel demo" id="example">
+      <div class="panel-heading"><div><h2>Try the full-balance bug</h2><p class="muted">Explore the overdraft boundary with a ₹500 opening balance.</p></div><span class="chip">Illustration</span></div>
+      <div class="demo-layout">
+        <div class="demo-control">
+          <label for="amount">Transfer amount <strong id="amount-value">₹500</strong></label>
+          <input type="range" id="amount" min="1" max="650" step="1" value="500">
+          <div class="scale"><span>₹1</span><span>₹650</span></div>
+          <div class="presets"><button type="button" data-amount="300">₹300</button><button type="button" data-amount="500">₹500</button><button type="button" data-amount="600">₹600</button></div>
+        </div>
+        <div class="demo-result"><span class="muted small">ORIGINAL CONDITION</span><code>amount &gt; balance</code><strong id="original-result"></strong></div>
+        <div class="demo-result"><span class="muted small">MUTATED CONDITION</span><code>amount &gt;= balance</code><strong id="mutant-result"></strong></div>
+      </div>
+      <p class="info" id="demo-note"></p>
+    </section>
+
+    <section class="panel" id="rules">
+      <div class="panel-heading"><div><h2>Ledger specification</h2><p class="muted">The 12 rules exercised by Hypothesis.</p></div><span class="chip">12 properties</span></div>
+      <ol id="rule-list" class="rules"></ol>
+    </section>
+    <footer>Proof Over Tests · Python · Hypothesis · Pytest · Mutmut 3.10.0</footer>
+  </main>
+  <noscript><p class="noscript">Enable JavaScript to view the interactive report.</p></noscript>
+<script>
+window.REFERENCE = {
+  "rows": [
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_1",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(None):",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_2",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int and v < 0 for v in opening.values()):",
+      "examples": "survived",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_3",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(None) is not int or v < 0 for v in opening.values()):",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_4",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is int or v < 0 for v in opening.values()):",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_5",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int or v <= 0 for v in opening.values()):",
+      "examples": "survived",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_6",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int or v < 1 for v in opening.values()):",
+      "examples": "survived",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_7",
+      "edit": "- raise ValueError(\"invalid opening balance\") + raise ValueError(None)",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_8",
+      "edit": "- raise ValueError(\"invalid opening balance\") + raise ValueError(\"XXinvalid opening balanceXX\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_9",
+      "edit": "- raise ValueError(\"invalid opening balance\") + raise ValueError(\"INVALID OPENING BALANCE\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_10",
+      "edit": "- self._balances = opening.copy() + self._balances = None",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_11",
+      "edit": "- self._posted = {} + self._posted = None",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁjournal__mutmut_1",
+      "edit": "- return tuple(self._posted.items()) + return tuple(None)",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_1",
+      "edit": "- entry = (src, dst, amount) + entry = None",
+      "examples": "survived",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_2",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is not int and amount <= 0:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_3",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(None) is not int or amount <= 0:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_4",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is int or amount <= 0:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_5",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is not int or amount < 0:",
+      "examples": "survived",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_6",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is not int or amount <= 1:",
+      "examples": "survived",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_7",
+      "edit": "- raise ValueError(\"invalid amount\") + raise ValueError(None)",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_8",
+      "edit": "- raise ValueError(\"invalid amount\") + raise ValueError(\"XXinvalid amountXX\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_9",
+      "edit": "- raise ValueError(\"invalid amount\") + raise ValueError(\"INVALID AMOUNT\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_10",
+      "edit": "- if key in self._posted: + if key not in self._posted:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_11",
+      "edit": "- if self._posted[key] != entry: + if self._posted[key] == entry:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_12",
+      "edit": "- raise ValueError(\"key conflict\") + raise ValueError(None)",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_13",
+      "edit": "- raise ValueError(\"key conflict\") + raise ValueError(\"XXkey conflictXX\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_14",
+      "edit": "- raise ValueError(\"key conflict\") + raise ValueError(\"KEY CONFLICT\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_15",
+      "edit": "- return False + return True",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_16",
+      "edit": "- if src == dst: + if src != dst:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_17",
+      "edit": "- raise ValueError(\"same account\") + raise ValueError(None)",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_18",
+      "edit": "- raise ValueError(\"same account\") + raise ValueError(\"XXsame accountXX\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_19",
+      "edit": "- raise ValueError(\"same account\") + raise ValueError(\"SAME ACCOUNT\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_20",
+      "edit": "- if src not in self._balances or dst not in self._balances: + if src not in self._balances and dst not in self._balances:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_21",
+      "edit": "- if src not in self._balances or dst not in self._balances: + if src in self._balances or dst not in self._balances:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_22",
+      "edit": "- if src not in self._balances or dst not in self._balances: + if src not in self._balances or dst in self._balances:",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_23",
+      "edit": "- raise ValueError(\"unknown account\") + raise ValueError(None)",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_24",
+      "edit": "- raise ValueError(\"unknown account\") + raise ValueError(\"XXunknown accountXX\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_25",
+      "edit": "- raise ValueError(\"unknown account\") + raise ValueError(\"UNKNOWN ACCOUNT\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_26",
+      "edit": "- if amount > self._balances[src]: + if amount >= self._balances[src]:",
+      "examples": "survived",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_27",
+      "edit": "- raise ValueError(\"insufficient funds\") + raise ValueError(None)",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_28",
+      "edit": "- raise ValueError(\"insufficient funds\") + raise ValueError(\"XXinsufficient fundsXX\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_29",
+      "edit": "- raise ValueError(\"insufficient funds\") + raise ValueError(\"INSUFFICIENT FUNDS\")",
+      "examples": "survived",
+      "properties": "survived"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_30",
+      "edit": "- self._balances[src] -= amount + self._balances[src] = amount",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_31",
+      "edit": "- self._balances[src] -= amount + self._balances[src] += amount",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_32",
+      "edit": "- self._balances[dst] += amount + self._balances[dst] = amount",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_33",
+      "edit": "- self._balances[dst] += amount + self._balances[dst] -= amount",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_34",
+      "edit": "- self._posted[key] = entry + self._posted[key] = None",
+      "examples": "caught",
+      "properties": "caught"
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_35",
+      "edit": "- return True + return False",
+      "examples": "caught",
+      "properties": "caught"
+    }
+  ],
+  "rules": [
+    "Opening data and balance snapshots cannot mutate the ledger.",
+    "Opening balances must be nonnegative integers excluding booleans.",
+    "A new payment returns True and moves exactly its amount.",
+    "Spending the entire balance is legal.",
+    "Overdrafts fail atomically and leave the key reusable.",
+    "Only positive integer amounts excluding booleans are accepted.",
+    "Self-payments fail atomically.",
+    "Either missing endpoint causes atomic rejection.",
+    "Exact retries return False without reposting even after depletion.",
+    "Changed payment details under an existing key fail atomically.",
+    "The journal preserves each accepted key and payload in order.",
+    "Every prefix conserves total funds and keeps balances nonnegative."
+  ]
+};
+
+</script>
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const node = (tag, text, className) => {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+};
+
+const reference = window.REFERENCE;
+let rows = reference.rows;
+let selected = rows.find(row => category(row) === "properties")?.mutant || rows[0].mutant;
+let filter = "all";
+let lastFinished = null;
+let connected = false;
+let starting = false;
+let polling = false;
+
+function category(row) {
+  if (row.examples === "caught" && row.properties === "caught") return "both";
+  if (row.properties === "caught") return "properties";
+  if (row.examples === "caught") return "examples";
+  return "missed";
+}
+
+const categoryInfo = {
+  both: {className: "both", label: "Both caught"},
+  properties: {className: "properties-only", label: "Properties only"},
+  examples: {className: "examples-only", label: "Examples only"},
+  missed: {className: "missed", label: "Both missed"}
+};
+
+function shortId(id) {
+  const match = id.split("ǁ").at(-1).match(/^(.*)__mutmut_(\d+)$/);
+  return match ? match[1] + " #" + match[2] : id;
+}
+
+function percent(value, total) {
+  return total ? value / total * 100 : 0;
+}
+function signed(value) { return value > 0 ? "+" : ""; }
+function countText(value, total) { return value + " of " + total + " caught"; }
+
+function renderMetrics() {
+  const total = rows.length;
+  const examples = rows.filter(row => row.examples === "caught").length;
+  const properties = rows.filter(row => row.properties === "caught").length;
+  const a = percent(examples, total), b = percent(properties, total);
+  $("total").textContent = total;
+  $("example-score").textContent = a.toFixed(1) + "%";
+  $("property-score").textContent = b.toFixed(1) + "%";
+  $("delta").textContent = signed(b - a) + (b - a).toFixed(1) + " pp";
+  $("example-count").textContent = countText(examples, total);
+  $("property-count").textContent = countText(properties, total);
+  $("extra-count").textContent = (properties >= examples ?
+    (properties - examples) + " more caught by properties" :
+    (examples - properties) + " more caught by examples");
+  $("example-bar").value = a;
+  $("property-bar").value = b;
+  $("example-bar-label").textContent = examples + " / " + total;
+  $("property-bar-label").textContent = properties + " / " + total;
+}
+
+function renderMap() {
+  const cells = rows.map(row => {
+    const info = categoryInfo[category(row)];
+    const label = shortId(row.mutant) + " — " + info.label;
+    const button = node("button", "", "map-cell " + info.className +
+      (row.mutant === selected ? " selected" : ""));
+    button.type = "button";
+    button.title = label;
+    button.dataset.mutant = row.mutant;
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-pressed", String(row.mutant === selected));
+    button.addEventListener("click", () => {
+      filter = "all";
+      $("search").value = "";
+      renderFilters();
+      selected = row.mutant;
+      renderAll();
+      document.getElementById("mutations").scrollIntoView();
+    });
+    return button;
+  });
+  $("mutation-map").replaceChildren(...cells);
+  $("map-legend").replaceChildren(...Object.entries(categoryInfo).map(([key, info]) => {
+    const wrapper = node("span");
+    const swatch = node("i", "", "swatch " + info.className);
+    const count = node("b", String(rows.filter(row => category(row) === key).length));
+    wrapper.append(swatch, count, document.createTextNode(info.label));
+    return wrapper;
+  }));
+}
+
+function statusTag(status) {
+  return node("span", status === "caught" ? "Caught" : "Missed",
+    "result-tag " + (status === "caught" ? "caught-tag" : "missed-tag"));
+}
+
+function displayedRows() {
+  const term = $("search").value.trim().toLowerCase();
+  return rows.filter(row => (filter === "all" || category(row) === filter) &&
+    (!term || (row.mutant + " " + row.edit).toLowerCase().includes(term)));
+}
+
+function renderFilters() {
+  $("filters").querySelectorAll("button").forEach(button => {
+    const active = button.dataset.filter === filter;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function renderTable() {
+  const visible = displayedRows();
+  $("row-count").textContent = visible.length + " / " + rows.length + " changes";
+  if (!visible.some(row => row.mutant === selected)) selected = visible[0]?.mutant || null;
+  const body = visible.map(row => {
+    const tr = node("tr", undefined, row.mutant === selected ? "selected" : "");
+    const id = node("td");
+    const button = node("button", shortId(row.mutant), "mutation-link");
+    button.type = "button";
+    button.title = row.mutant;
+    button.setAttribute("aria-pressed", String(row.mutant === selected));
+    button.addEventListener("click", () => selectMutation(row.mutant));
+    id.append(button);
+    const ex = node("td"), prop = node("td");
+    ex.append(statusTag(row.examples));
+    prop.append(statusTag(row.properties));
+    tr.append(id, ex, prop);
+    return tr;
+  });
+  if (!body.length) {
+    const tr = node("tr"), td = node("td", "No mutations match these filters.", "muted");
+    td.colSpan = 3;
+    tr.append(td);
+    body.push(tr);
+  }
+  $("mutation-table").replaceChildren(...body);
+}
+
+function renderDetails() {
+  const row = rows.find(row => row.mutant === selected);
+  if (!row) {
+    $("mutation-details").replaceChildren(node("p", "Select a mutation to see its code change.", "muted"));
+    return;
+  }
+  const heading = node("h3", shortId(row.mutant));
+  const summary = node("div", undefined, "detail-meta");
+  for (const [label, status] of [["Examples", row.examples], ["Properties", row.properties]]) {
+    const item = node("span", label);
+    item.append(statusTag(status));
+    summary.append(item);
+  }
+  // compare.py renders the removed and inserted lines using the diff markers.
+  const parts = row.edit.match(/^- (.*?) \+ (.*)$/s);
+  const details = [heading, summary];
+  if (parts) {
+    details.push(node("p", "ORIGINAL", "diff-label"), node("pre", parts[1], "diff-code before"),
+      node("p", "CHANGED", "diff-label"), node("pre", parts[2], "diff-code after"));
+  } else {
+    details.push(node("pre", row.edit, "diff-code"));
+  }
+  const message = {
+    both: "Both suites detected this change.",
+    properties: "The property suite detected this change. The example suite still passed.",
+    examples: "The example suite detected this change. The property suite still passed.",
+    missed: "Both suites passed with this change. Inspect the rule to decide whether the change matters."
+  };
+  details.push(node("p", message[category(row)], "info"));
+  $("mutation-details").replaceChildren(...details);
+}
+
+function selectMutation(id) {
+  selected = id;
+  // Update the selected row without replacing the focused button.
+  $("mutation-table").querySelectorAll("tr").forEach(tr => {
+    const button = tr.querySelector("button");
+    const active = button?.title === id;
+    tr.classList.toggle("selected", active);
+    button?.setAttribute("aria-pressed", String(active));
+  });
+  $("mutation-map").querySelectorAll("button").forEach(button => {
+    const active = button.dataset.mutant === id;
+    button.classList.toggle("selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  renderDetails();
+}
+
+function renderAll() {
+  renderMetrics();
+  renderTable();
+  renderMap();
+  renderDetails();
+}
+
+$("filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+  filter = button.dataset.filter;
+  renderFilters();
+  renderAll();
+});
+$("search").addEventListener("input", renderAll);
+$("rule-list").replaceChildren(...reference.rules.map(rule => node("li", rule)));
+
+function updateDemo() {
+  const amount = Number($("amount").value);
+  const original = amount > 500 ? "Rejected" : "Allowed";
+  const mutant = amount >= 500 ? "Rejected" : "Allowed";
+  $("amount-value").textContent = "₹" + amount;
+  for (const [id, result] of [["original-result", original], ["mutant-result", mutant]]) {
+    $(id).textContent = result;
+    $(id).className = result.toLowerCase();
+  }
+  $("demo-note").textContent = amount === 500 ?
+    "The original ledger allows this transfer. The mutation rejects it, even though the account has enough money." :
+    "Both conditions agree at this amount. Try ₹500 to see the boundary defect.";
+}
+$("amount").addEventListener("input", updateDemo);
+document.querySelectorAll("[data-amount]").forEach(button => button.addEventListener("click", () => {
+  $("amount").value = button.dataset.amount;
+  updateDemo();
+}));
+
+$("export").addEventListener("click", () => {
+  const fields = ["mutant", "edit", "examples", "properties"];
+  const quote = value => '"' + String(value ?? "").replaceAll('"', '""') + '"';
+  const csv = [fields.join(","), ...rows.map(row => fields.map(field => quote(row[field])).join(","))].join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  const link = node("a");
+  link.href = url;
+  link.download = "proof-over-tests-results.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.querySelectorAll(".nav-link").forEach(link => link.addEventListener("click", () => {
+  document.querySelectorAll(".nav-link").forEach(item => item.classList.toggle("active", item === link));
+}));
+
+function connectionStatus(online) {
+  connected = online;
+  $("connection-dot").className = "dot " + (online ? "online" : "offline");
+  $("connection").textContent = online ? "Local runner connected" : "Saved report";
+  $("connection-help").textContent = online ? "Run the original tests and replay the exported mutations on this computer." :
+    "Open Launch-Dashboard.cmd on Windows to run a new verification.";
+  $("run").disabled = !online || starting;
+}
+
+function updateRunState(state) {
+  const running = state.status === "running";
+  $("run").disabled = running || !connected || starting;
+  $("run").textContent = running ? "Verification running…" : "▶ Run verification";
+  $("run-banner").classList.toggle("error", state.status === "error");
+  $("progress-wrap").hidden = !running;
+  $("run-progress").max = state.total || rows.length || 1;
+  $("run-progress").value = state.done || 0;
+  $("progress-label").textContent = state.total ? state.done + " / " + state.total + " mutations" : "Preparing…";
+  if (state.status === "complete") {
+    $("run-title").textContent = "Verification complete";
+    $("run-message").textContent = state.message + " " + new Date(state.finished).toLocaleTimeString();
+  } else if (state.status === "error") {
+    $("run-title").textContent = "Verification error";
+    $("run-message").textContent = state.error || state.message;
+  } else if (running) {
+    $("run-title").textContent = "Testing both suites";
+    $("run-message").textContent = state.message + " The chart shows the last completed report.";
+  } else {
+    $("run-title").textContent = "Reference results";
+    $("run-message").textContent = "Ready. Run verification to check the original tests and all exported mutations again.";
+  }
+  if (state.rows && state.finished !== lastFinished) {
+    rows = state.rows;
+    lastFinished = state.finished;
+    $("data-source").textContent = "Local run";
+    renderAll();
+  }
+}
+
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    const response = await fetch("/api/state", {cache: "no-store"});
+    if (!response.ok) throw new Error("Local runner unavailable.");
+    const state = await response.json();
+    if (typeof state.status !== "string") throw new Error("Unexpected runner response.");
+    connectionStatus(true);
+    updateRunState(state);
+  } catch (error) {
+    connectionStatus(false);
+    $("run-title").textContent = "Saved report";
+    $("run-message").textContent = "Local runner is unavailable. Double-click Launch-Dashboard.cmd to run tests.";
+    $("progress-wrap").hidden = true;
+  } finally {
+    polling = false;
+  }
+}
+$("run").addEventListener("click", async () => {
+  if (!connected || starting) return;
+  starting = true;
+  $("run").disabled = true;
+  try {
+    const response = await fetch("/api/run", {method: "POST"});
+    if (!response.ok && response.status !== 409) {
+      const error = await response.json();
+      throw new Error(error.error || "Unable to start verification.");
+    }
+  } catch (error) {
+    $("run-title").textContent = "Could not start";
+    $("run-message").textContent = error.message;
+  } finally {
+    starting = false;
+    await poll();
+  }
+});
+
+renderAll();
+updateDemo();
+if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
+  poll();
+  setInterval(poll, 900);
+} else {
+  connectionStatus(false);
+  $("run-title").textContent = "Saved reference report";
+  $("run-message").textContent = "Explore the results without installing anything. To run fresh tests, double-click Launch-Dashboard.cmd on Windows.";
+}
+
+</script>
+</body>
+</html>
