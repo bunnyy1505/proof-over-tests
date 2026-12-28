@@ -40,13 +40,26 @@ All 18 changes that both suites missed affected only error messages. The rules r
 
 Use Python 3.12 on Linux or Ubuntu through WSL on Windows.
 
+### Set up the project
+
 ```bash
 git clone https://github.com/bunnyy1505/proof-over-tests.git
 cd proof-over-tests
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+```
+
+### Run the 18 tests on the original ledger
+
+```bash
+python -m pytest -v
+```
+
+### Compare both suites against the mutations
+
+```bash
 python compare.py
 ```
 
-The last command runs both suites, prints the scores, and updates `results.csv`. To run only the original tests, use `python -m pytest -v`.
+This runs the original tests first, then prints both mutation scores and updates [results.csv](results.csv).
