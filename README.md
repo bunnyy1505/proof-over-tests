@@ -4,6 +4,15 @@
 
 AI wrote the Python ledger and both sets of tests.
 
+## Open the dashboard
+
+[Download the project ZIP](https://github.com/bunnyy1505/proof-over-tests/archive/refs/heads/main.zip) and extract it.
+
+- **View results immediately:** open `dashboard/index.html` in your browser. It works offline.
+- **Run fresh verification on Windows:** double-click `Launch-Dashboard.cmd`. Python 3.12 must be installed. The first launch installs Pytest and Hypothesis, then opens the local dashboard automatically. Keep the launcher window open and click **Run verification**.
+
+The dashboard includes score charts, a clickable mutation map, a searchable code-change explorer, an interactive payment example and CSV export. The portable runner uses the 47 exported Mutmut changes and runs both Python test suites in isolated processes. It reproduces the same recorded outcomes without requiring WSL.
+
 ## A bug the example tests missed
 
 You have ₹500. The ledger should reject a payment only when you try to spend more than ₹500. What happens if we change `>` to `>=`?
@@ -36,9 +45,9 @@ All 18 changes that both suites missed affected only error messages. The rules r
 
 [View all 47 changes and both suites’ results](results.csv)
 
-## Run it yourself
+## Generate new mutations (optional)
 
-Use Python 3.12 on Linux or Ubuntu through WSL on Windows.
+The original command-line experiment uses Python 3.12 on Linux or Ubuntu through WSL on Windows.
 
 ### Set up the project
 
@@ -63,3 +72,10 @@ python compare.py
 ```
 
 This runs the original tests first, then prints both mutation scores and updates [results.csv](results.csv).
+
+
+For the local dashboard on Linux, install `requirements-ui.txt` in a Python 3.12 environment and run `python dashboard_server.py`.
+
+After changing the ledger, run `python compare.py` and then `python tools/build_dashboard_data.py` in the Linux/WSL Mutmut environment to refresh the dashboard's exported corpus and reference report. The UI runner refuses to use a corpus if its ledger source checksum no longer matches.
+
+To verify that the portable runner reproduces the reference CSV and that the local API works, run `python checks/check_dashboard.py` with the UI dependencies installed.
