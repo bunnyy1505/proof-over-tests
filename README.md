@@ -8,7 +8,7 @@ AI wrote the Python ledger and both sets of tests.
 
 [Download the project ZIP](https://github.com/bunnyy1505/proof-over-tests/archive/refs/heads/main.zip) and extract it.
 
-- **View results immediately:** open `dashboard/index.html` in your browser. It works offline.
+- **View results immediately:** double-click `Open-Dashboard.html`. This single file contains the complete saved dashboard and works offline. For the full live runner, extract the entire ZIP first.
 - **Run fresh verification on Windows:** double-click `Launch-Dashboard.cmd`. Python 3.12 must be installed. The first launch installs Pytest and Hypothesis, then opens the local dashboard automatically. Keep the launcher window open and click **Run verification**.
 
 The dashboard includes score charts, a clickable mutation map, a searchable code-change explorer, an interactive payment example and CSV export. The portable runner uses the 47 exported Mutmut changes and runs both Python test suites in isolated processes. It reproduces the same recorded outcomes without requiring WSL.
@@ -77,5 +77,7 @@ This runs the original tests first, then prints both mutation scores and updates
 For the local dashboard on Linux, install `requirements-ui.txt` in a Python 3.12 environment and run `python dashboard_server.py`.
 
 After changing the ledger, run `python compare.py` and then `python tools/build_dashboard_data.py` in the Linux/WSL Mutmut environment to refresh the dashboard's exported corpus and reference report. The UI runner refuses to use a corpus if its ledger source checksum no longer matches.
+
+After editing the dashboard HTML, CSS or JavaScript, run `python tools/build_dashboard_report.py` to rebuild the standalone report.
 
 To verify that the portable runner reproduces the reference CSV and that the local API works, run `python checks/check_dashboard.py` with the UI dependencies installed.
