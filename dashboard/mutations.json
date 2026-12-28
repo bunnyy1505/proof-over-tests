@@ -1,0 +1,523 @@
+{
+  "source_sha256": "8124ca421099cfc4da406096dc9dbdaf6515792cb95b47bcae63b390f9f9e8b0",
+  "generator": "Mutmut 3.10.0",
+  "mutations": [
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_1",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(None):",
+      "patches": [
+        {
+          "line": 5,
+          "remove": 1,
+          "replacement": "        if any(None):\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_2",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int and v < 0 for v in opening.values()):",
+      "patches": [
+        {
+          "line": 5,
+          "remove": 1,
+          "replacement": "        if any(type(v) is not int and v < 0 for v in opening.values()):\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_3",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(None) is not int or v < 0 for v in opening.values()):",
+      "patches": [
+        {
+          "line": 5,
+          "remove": 1,
+          "replacement": "        if any(type(None) is not int or v < 0 for v in opening.values()):\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_4",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is int or v < 0 for v in opening.values()):",
+      "patches": [
+        {
+          "line": 5,
+          "remove": 1,
+          "replacement": "        if any(type(v) is int or v < 0 for v in opening.values()):\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_5",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int or v <= 0 for v in opening.values()):",
+      "patches": [
+        {
+          "line": 5,
+          "remove": 1,
+          "replacement": "        if any(type(v) is not int or v <= 0 for v in opening.values()):\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_6",
+      "edit": "- if any(type(v) is not int or v < 0 for v in opening.values()): + if any(type(v) is not int or v < 1 for v in opening.values()):",
+      "patches": [
+        {
+          "line": 5,
+          "remove": 1,
+          "replacement": "        if any(type(v) is not int or v < 1 for v in opening.values()):\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_7",
+      "edit": "- raise ValueError(\"invalid opening balance\") + raise ValueError(None)",
+      "patches": [
+        {
+          "line": 6,
+          "remove": 1,
+          "replacement": "            raise ValueError(None)\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_8",
+      "edit": "- raise ValueError(\"invalid opening balance\") + raise ValueError(\"XXinvalid opening balanceXX\")",
+      "patches": [
+        {
+          "line": 6,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"XXinvalid opening balanceXX\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_9",
+      "edit": "- raise ValueError(\"invalid opening balance\") + raise ValueError(\"INVALID OPENING BALANCE\")",
+      "patches": [
+        {
+          "line": 6,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"INVALID OPENING BALANCE\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_10",
+      "edit": "- self._balances = opening.copy() + self._balances = None",
+      "patches": [
+        {
+          "line": 7,
+          "remove": 1,
+          "replacement": "        self._balances = None\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁ__init____mutmut_11",
+      "edit": "- self._posted = {} + self._posted = None",
+      "patches": [
+        {
+          "line": 8,
+          "remove": 1,
+          "replacement": "        self._posted = None\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁjournal__mutmut_1",
+      "edit": "- return tuple(self._posted.items()) + return tuple(None)",
+      "patches": [
+        {
+          "line": 14,
+          "remove": 1,
+          "replacement": "        return tuple(None)\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_1",
+      "edit": "- entry = (src, dst, amount) + entry = None",
+      "patches": [
+        {
+          "line": 17,
+          "remove": 1,
+          "replacement": "        entry = None\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_2",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is not int and amount <= 0:",
+      "patches": [
+        {
+          "line": 18,
+          "remove": 1,
+          "replacement": "        if type(amount) is not int and amount <= 0:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_3",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(None) is not int or amount <= 0:",
+      "patches": [
+        {
+          "line": 18,
+          "remove": 1,
+          "replacement": "        if type(None) is not int or amount <= 0:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_4",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is int or amount <= 0:",
+      "patches": [
+        {
+          "line": 18,
+          "remove": 1,
+          "replacement": "        if type(amount) is int or amount <= 0:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_5",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is not int or amount < 0:",
+      "patches": [
+        {
+          "line": 18,
+          "remove": 1,
+          "replacement": "        if type(amount) is not int or amount < 0:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_6",
+      "edit": "- if type(amount) is not int or amount <= 0: + if type(amount) is not int or amount <= 1:",
+      "patches": [
+        {
+          "line": 18,
+          "remove": 1,
+          "replacement": "        if type(amount) is not int or amount <= 1:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_7",
+      "edit": "- raise ValueError(\"invalid amount\") + raise ValueError(None)",
+      "patches": [
+        {
+          "line": 19,
+          "remove": 1,
+          "replacement": "            raise ValueError(None)\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_8",
+      "edit": "- raise ValueError(\"invalid amount\") + raise ValueError(\"XXinvalid amountXX\")",
+      "patches": [
+        {
+          "line": 19,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"XXinvalid amountXX\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_9",
+      "edit": "- raise ValueError(\"invalid amount\") + raise ValueError(\"INVALID AMOUNT\")",
+      "patches": [
+        {
+          "line": 19,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"INVALID AMOUNT\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_10",
+      "edit": "- if key in self._posted: + if key not in self._posted:",
+      "patches": [
+        {
+          "line": 20,
+          "remove": 1,
+          "replacement": "        if key not in self._posted:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_11",
+      "edit": "- if self._posted[key] != entry: + if self._posted[key] == entry:",
+      "patches": [
+        {
+          "line": 21,
+          "remove": 1,
+          "replacement": "            if self._posted[key] == entry:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_12",
+      "edit": "- raise ValueError(\"key conflict\") + raise ValueError(None)",
+      "patches": [
+        {
+          "line": 22,
+          "remove": 1,
+          "replacement": "                raise ValueError(None)\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_13",
+      "edit": "- raise ValueError(\"key conflict\") + raise ValueError(\"XXkey conflictXX\")",
+      "patches": [
+        {
+          "line": 22,
+          "remove": 1,
+          "replacement": "                raise ValueError(\"XXkey conflictXX\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_14",
+      "edit": "- raise ValueError(\"key conflict\") + raise ValueError(\"KEY CONFLICT\")",
+      "patches": [
+        {
+          "line": 22,
+          "remove": 1,
+          "replacement": "                raise ValueError(\"KEY CONFLICT\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_15",
+      "edit": "- return False + return True",
+      "patches": [
+        {
+          "line": 23,
+          "remove": 1,
+          "replacement": "            return True\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_16",
+      "edit": "- if src == dst: + if src != dst:",
+      "patches": [
+        {
+          "line": 24,
+          "remove": 1,
+          "replacement": "        if src != dst:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_17",
+      "edit": "- raise ValueError(\"same account\") + raise ValueError(None)",
+      "patches": [
+        {
+          "line": 25,
+          "remove": 1,
+          "replacement": "            raise ValueError(None)\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_18",
+      "edit": "- raise ValueError(\"same account\") + raise ValueError(\"XXsame accountXX\")",
+      "patches": [
+        {
+          "line": 25,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"XXsame accountXX\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_19",
+      "edit": "- raise ValueError(\"same account\") + raise ValueError(\"SAME ACCOUNT\")",
+      "patches": [
+        {
+          "line": 25,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"SAME ACCOUNT\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_20",
+      "edit": "- if src not in self._balances or dst not in self._balances: + if src not in self._balances and dst not in self._balances:",
+      "patches": [
+        {
+          "line": 26,
+          "remove": 1,
+          "replacement": "        if src not in self._balances and dst not in self._balances:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_21",
+      "edit": "- if src not in self._balances or dst not in self._balances: + if src in self._balances or dst not in self._balances:",
+      "patches": [
+        {
+          "line": 26,
+          "remove": 1,
+          "replacement": "        if src in self._balances or dst not in self._balances:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_22",
+      "edit": "- if src not in self._balances or dst not in self._balances: + if src not in self._balances or dst in self._balances:",
+      "patches": [
+        {
+          "line": 26,
+          "remove": 1,
+          "replacement": "        if src not in self._balances or dst in self._balances:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_23",
+      "edit": "- raise ValueError(\"unknown account\") + raise ValueError(None)",
+      "patches": [
+        {
+          "line": 27,
+          "remove": 1,
+          "replacement": "            raise ValueError(None)\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_24",
+      "edit": "- raise ValueError(\"unknown account\") + raise ValueError(\"XXunknown accountXX\")",
+      "patches": [
+        {
+          "line": 27,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"XXunknown accountXX\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_25",
+      "edit": "- raise ValueError(\"unknown account\") + raise ValueError(\"UNKNOWN ACCOUNT\")",
+      "patches": [
+        {
+          "line": 27,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"UNKNOWN ACCOUNT\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_26",
+      "edit": "- if amount > self._balances[src]: + if amount >= self._balances[src]:",
+      "patches": [
+        {
+          "line": 28,
+          "remove": 1,
+          "replacement": "        if amount >= self._balances[src]:\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_27",
+      "edit": "- raise ValueError(\"insufficient funds\") + raise ValueError(None)",
+      "patches": [
+        {
+          "line": 29,
+          "remove": 1,
+          "replacement": "            raise ValueError(None)\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_28",
+      "edit": "- raise ValueError(\"insufficient funds\") + raise ValueError(\"XXinsufficient fundsXX\")",
+      "patches": [
+        {
+          "line": 29,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"XXinsufficient fundsXX\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_29",
+      "edit": "- raise ValueError(\"insufficient funds\") + raise ValueError(\"INSUFFICIENT FUNDS\")",
+      "patches": [
+        {
+          "line": 29,
+          "remove": 1,
+          "replacement": "            raise ValueError(\"INSUFFICIENT FUNDS\")\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_30",
+      "edit": "- self._balances[src] -= amount + self._balances[src] = amount",
+      "patches": [
+        {
+          "line": 30,
+          "remove": 1,
+          "replacement": "        self._balances[src] = amount\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_31",
+      "edit": "- self._balances[src] -= amount + self._balances[src] += amount",
+      "patches": [
+        {
+          "line": 30,
+          "remove": 1,
+          "replacement": "        self._balances[src] += amount\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_32",
+      "edit": "- self._balances[dst] += amount + self._balances[dst] = amount",
+      "patches": [
+        {
+          "line": 31,
+          "remove": 1,
+          "replacement": "        self._balances[dst] = amount\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_33",
+      "edit": "- self._balances[dst] += amount + self._balances[dst] -= amount",
+      "patches": [
+        {
+          "line": 31,
+          "remove": 1,
+          "replacement": "        self._balances[dst] -= amount\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_34",
+      "edit": "- self._posted[key] = entry + self._posted[key] = None",
+      "patches": [
+        {
+          "line": 32,
+          "remove": 1,
+          "replacement": "        self._posted[key] = None\n"
+        }
+      ]
+    },
+    {
+      "mutant": "ledger.xǁLedgerǁtransfer__mutmut_35",
+      "edit": "- return True + return False",
+      "patches": [
+        {
+          "line": 33,
+          "remove": 1,
+          "replacement": "        return False\n"
+        }
+      ]
+    }
+  ]
+}
