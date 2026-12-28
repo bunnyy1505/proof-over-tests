@@ -1,6 +1,8 @@
 # Proof Over Tests
 
-**Can passing tests still miss bugs?** This project checks how well two sets of tests catch mistakes in a Python program that transfers money between accounts. AI wrote the program and both sets of tests.
+**Can passing tests still miss bugs?** All 18 tests passed on the original payment ledger. Then we changed the code 47 ways to see which mistakes the tests would catch.
+
+AI wrote the Python ledger and both sets of tests.
 
 ## A bug the example tests missed
 
